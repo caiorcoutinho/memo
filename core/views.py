@@ -176,8 +176,6 @@ def memo_edit(request, pk):
         'form': form,
         'memo': memo,
         'is_owner': is_owner,
-        'share_people': memo.shared_view.count() + memo.shared_edit.count(),
-        'expiry_options': SHARE_EXPIRY_OPTIONS,
     })
 
 
@@ -338,7 +336,6 @@ def photo_edit(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
     if not photo.can_edit(request.user):
         raise Http404
-    is_owner = photo.owner_id == request.user.pk
     if request.method == 'POST':
         form = PhotoEditForm(request.POST, instance=photo, user=request.user)
         if form.is_valid():
@@ -370,9 +367,6 @@ def photo_edit(request, pk):
     return render(request, 'memo/photo_form.html', {
         'form': form,
         'photo': photo,
-        'is_owner': is_owner,
-        'share_people': photo.shared_with.count(),
-        'expiry_options': SHARE_EXPIRY_OPTIONS,
     })
 
 
