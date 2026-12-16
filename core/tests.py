@@ -2,6 +2,7 @@ import io
 import shutil
 import tempfile
 from datetime import date, datetime, timedelta
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -237,6 +238,17 @@ class MemoFlowTests(TestCase):
         self.assertLess(photo.image.size, len(raw))
         with Image.open(photo.image) as img:
             self.assertLessEqual(max(img.size), MAX_SIDE)
+
+    def test_upload_rejects_image_over_limit(self):
+        raw = make_big_jpeg()
+        upload = SimpleUploadedFile('grande.jpg', raw, content_type='image/jpeg')
+        with mock.patch('core.forms.MAX_UPLOAD_BYTES', len(raw) - 1):
+            response = self.client.post(reverse('core:photo_upload'), {
+                'name': 'Grande demais',
+                'image': upload,
+            })
+        self.assertContains(response, 'mais de 10 MB')
+        self.assertFalse(Photo.objects.filter(name='Grande demais').exists())
 
     def test_upload_keeps_original_when_compression_is_off(self):
         raw = make_big_jpeg()

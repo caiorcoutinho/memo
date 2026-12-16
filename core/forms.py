@@ -7,6 +7,9 @@ from .models import Memo, Photo
 from .utils import (JPEG_QUALITY, MAX_SIDE, METADATA_CHOICES, METADATA_FIELDS,
                     clean_metadata_fields, default_metadata_fields)
 
+# Tamanho máximo do arquivo enviado, medido antes de qualquer compressão.
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
 
 def _editable_memos(user):
     """Memos onde o usuário pode colocar fotos: os seus + os que pode editar."""
@@ -127,6 +130,16 @@ class PhotoForm(MetadataTogglesMixin, forms.ModelForm):
         self.fields['description'].widget.attrs.setdefault('rows', 3)
         # Só aceita imagens (no celular abre direto câmera/galeria) — previne erro.
         self.fields['image'].widget.attrs['accept'] = 'image/*'
+        self.fields['image'].help_text = 'Até 10 MB.'
+        # Lido pelo JavaScript da tela de envio para barrar o arquivo antes do upload.
+        self.fields['image'].widget.attrs['data-max-bytes'] = MAX_UPLOAD_BYTES
+
+    def clean_image(self):
+        image = self.cleaned_data['image']
+        if image and image.size > MAX_UPLOAD_BYTES:
+            raise forms.ValidationError(
+                'A imagem tem mais de 10 MB. Escolha um arquivo menor.')
+        return image
 
 
 class PhotoEditForm(MetadataTogglesMixin, forms.ModelForm):

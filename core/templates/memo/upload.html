@@ -45,6 +45,27 @@
     });
   })();
 
+  // Barra arquivos acima do limite antes do upload; o servidor valida de novo.
+  (function () {
+    const input = document.getElementById('id_image');
+    const max = input && Number(input.dataset.maxBytes);
+    if (!max) return;
+    input.addEventListener('change', function () {
+      const file = input.files && input.files[0];
+      input.setCustomValidity(file && file.size > max
+        ? 'A imagem tem mais de 10 MB. Escolha um arquivo menor.' : '');
+      input.reportValidity();
+    });
+    // O form tem novalidate, então o navegador não barra o envio sozinho.
+    input.form.addEventListener('submit', function (event) {
+      // Só o erro de tamanho: os demais continuam com a mensagem do servidor.
+      if (input.validity.customError) {
+        event.preventDefault();
+        input.reportValidity();
+      }
+    });
+  })();
+
   // Cada memo tem um padrão de compressão: ao escolher um, a caixa "comprimir"
   // acompanha esse padrão — mas quem envia pode marcar/desmarcar depois.
   (function () {
