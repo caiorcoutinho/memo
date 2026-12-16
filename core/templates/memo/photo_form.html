@@ -38,10 +38,12 @@
     </div>
   </form>
 
-  <form class="form-card" method="post" action="{% url 'core:photo_delete' photo.pk %}"
-        style="margin-top:1rem;"
-        onsubmit="return confirm('Excluir esta foto? Esta ação não pode ser desfeita.');">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Excluir foto</button>
-  </form>
+  {% if can_delete %}
+    <form class="form-card" method="post" action="{% url 'core:photo_delete' photo.pk %}"
+          style="margin-top:1rem;"
+          onsubmit="return confirm('Excluir esta foto? Esta ação não pode ser desfeita.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Excluir foto</button>
+    </form>
+  {% endif %}
 {% endblock %}

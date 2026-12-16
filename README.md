@@ -94,8 +94,8 @@ O botão **Compartilhar**, logo abaixo da descrição do memo ou da foto, abre u
 modal com as duas formas de dar acesso:
 
 - **Pessoas com conta** — busca pelo nome de usuário. No memo o acesso é
-  *visualizar* ou *editar* (quem edita também visualiza); a foto avulsa é
-  sempre somente leitura.
+  *visualizar* ou *editar* (quem edita também visualiza e envia fotos, mas só
+  exclui ou move de memo as que enviou); a foto avulsa é sempre somente leitura.
 - **Link público** — um endereço `/l/<token>/` que abre o memo (com suas fotos)
   ou a foto sem nenhum login. O prazo é escolhido na criação: 1 hora, 24 horas,
   7 dias, 30 dias ou sem expiração. Depois do prazo o endereço devolve um aviso

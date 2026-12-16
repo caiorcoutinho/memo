@@ -426,6 +426,27 @@ class MemoFlowTests(TestCase):
         # Mas não pode excluir (exclusivo do dono).
         self.assertEqual(self.client.post(reverse('core:memo_delete', args=[memo.pk])).status_code, 404)
 
+    def test_guest_uploads_to_shared_memo(self):
+        owner = User.objects.create_user('dono5', password='x')
+        memo = Memo.objects.create(owner=owner, name='Álbum',
+                                   compress_photos=False, metadata_fields=['taken_at'])
+        memo.shared_edit.add(self.user)
+        url = f"{reverse('core:photo_upload')}?memo={memo.pk}"
+        self.assertContains(self.client.get(memo.get_absolute_url()), url)
+        # Abre com o memo escolhido e com os padrões dele.
+        form = self.client.get(url).context['form']
+        self.assertEqual(form['memo'].value(), memo.pk)
+        self.assertFalse(form['compress'].value())
+        self.assertEqual(form['metadata_fields'].value(), ['taken_at'])
+        upload = SimpleUploadedFile('a.jpg', make_jpeg_with_exif(),
+                                    content_type='image/jpeg')
+        self.client.post(url, {'name': 'Do convidado', 'image': upload, 'memo': memo.pk})
+        photo = Photo.objects.get(name='Do convidado')
+        self.assertEqual((photo.memo, photo.owner), (memo, self.user))
+        self.assertTrue(photo.can_view(owner))
+        self.assertTrue(photo.can_delete(owner))
+        self.assertTrue(photo.can_delete(self.user))
+
     def test_upload_links_on_memo_page_preselect_memo(self):
         memo = Memo.objects.create(owner=self.user, name='Viagem')
         url = f"{reverse('core:photo_upload')}?memo={memo.pk}"
@@ -441,6 +462,23 @@ class MemoFlowTests(TestCase):
         for value in (memo.pk, 'abc'):
             resp = self.client.get(reverse('core:photo_upload'), {'memo': value})
             self.assertIsNone(resp.context['form']['memo'].value())
+
+    def test_guest_cannot_delete_or_move_others_photo(self):
+        owner = User.objects.create_user('dono7', password='x')
+        memo = Memo.objects.create(owner=owner, name='Álbum')
+        memo.shared_edit.add(self.user)
+        mine = Memo.objects.create(owner=self.user, name='Meu')
+        photo = Photo.objects.create(owner=owner, memo=memo, name='dele',
+                                     image='photos/x.jpg', taken_at=timezone.now())
+        edit = reverse('core:photo_edit', args=[photo.pk])
+        delete = reverse('core:photo_delete', args=[photo.pk])
+        self.assertNotContains(self.client.get(edit), delete)
+        self.assertEqual(self.client.post(delete).status_code, 404)
+        # Edita o resto, mas não leva a foto para um memo seu.
+        self.client.post(edit, {'name': 'novo nome', 'taken_at': '2024-01-01T10:00',
+                                'memo': mine.pk})
+        photo.refresh_from_db()
+        self.assertEqual((photo.name, photo.memo), ('novo nome', memo))
 
     def test_shared_photo_is_view_only(self):
         owner = User.objects.create_user('dono3', password='x')

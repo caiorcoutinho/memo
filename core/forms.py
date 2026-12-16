@@ -162,6 +162,8 @@ class PhotoEditForm(MetadataTogglesMixin, forms.ModelForm):
         # Pode mover a foto para um dos memos do usuário ou que ele pode editar.
         self.fields['memo'].queryset = _editable_memos(user)
         self.fields['memo'].empty_label = 'Sem memo'
+        # Levar a foto para um memo próprio daria o direito de excluí-la.
+        self.fields['memo'].disabled = not self.instance.can_delete(user)
         self.fields['description'].widget.attrs.setdefault('rows', 3)
 
 

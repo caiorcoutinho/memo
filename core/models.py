@@ -171,6 +171,11 @@ class Photo(models.Model):
             return True
         return bool(self.memo_id) and self.memo.can_edit(user)
 
+    def can_delete(self, user):
+        # Convidado que edita o memo só exclui as fotos que ele mesmo enviou.
+        return self.owner_id == user.pk or (
+            bool(self.memo_id) and self.memo.owner_id == user.pk)
+
     @property
     def active_share_links(self):
         """Links públicos ainda válidos — o modal de compartilhamento os lista."""

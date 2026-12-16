@@ -342,6 +342,7 @@ def photo_edit(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
     if not photo.can_edit(request.user):
         raise Http404
+    can_delete = photo.can_delete(request.user)
     if request.method == 'POST':
         form = PhotoEditForm(request.POST, instance=photo, user=request.user)
         if form.is_valid():
@@ -373,6 +374,7 @@ def photo_edit(request, pk):
     return render(request, 'memo/photo_form.html', {
         'form': form,
         'photo': photo,
+        'can_delete': can_delete,
     })
 
 
@@ -411,7 +413,7 @@ def user_search(request):
 @login_required
 def photo_delete(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
-    if not photo.can_edit(request.user):
+    if not photo.can_delete(request.user):
         raise Http404
     if request.method == 'POST':
         destino = photo.memo  # volta para o memo, se houver
