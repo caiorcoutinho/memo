@@ -426,6 +426,22 @@ class MemoFlowTests(TestCase):
         # Mas não pode excluir (exclusivo do dono).
         self.assertEqual(self.client.post(reverse('core:memo_delete', args=[memo.pk])).status_code, 404)
 
+    def test_upload_links_on_memo_page_preselect_memo(self):
+        memo = Memo.objects.create(owner=self.user, name='Viagem')
+        url = f"{reverse('core:photo_upload')}?memo={memo.pk}"
+        page = self.client.get(memo.get_absolute_url()).content.decode()
+        # Aba "Enviar foto", botão flutuante e o botão do próprio memo.
+        self.assertGreaterEqual(page.count(f'href="{url}"'), 3)
+        self.assertNotIn(f'href="{reverse("core:photo_upload")}"', page)
+
+    def test_upload_ignores_memo_without_edit_access(self):
+        owner = User.objects.create_user('dono6', password='x')
+        memo = Memo.objects.create(owner=owner, name='Alheio')
+        memo.shared_view.add(self.user)
+        for value in (memo.pk, 'abc'):
+            resp = self.client.get(reverse('core:photo_upload'), {'memo': value})
+            self.assertIsNone(resp.context['form']['memo'].value())
+
     def test_shared_photo_is_view_only(self):
         owner = User.objects.create_user('dono3', password='x')
         photo = Photo.objects.create(owner=owner, name='retrato',

@@ -311,6 +311,12 @@ def photo_upload(request):
             return redirect(photo)
     else:
         form = PhotoForm(user=request.user)
+        # ?memo=<id>: vindo da página do memo, já abre com ele e seus padrões.
+        memo = next((m for m in form.fields['memo'].queryset
+                     if str(m.pk) == request.GET.get('memo')), None)
+        if memo:
+            form.initial.update(memo=memo.pk, compress=memo.compress_photos,
+                                metadata_fields=memo.metadata_fields)
     return render(request, 'memo/upload.html', {'form': form})
 
 

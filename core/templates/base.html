@@ -665,7 +665,7 @@
   <nav class="tabs">
     <a href="{% url 'core:memo_home' %}" class="tab {% block tab_home %}{% endblock %}">Memos</a>
     <a href="{% url 'core:timeline' %}" class="tab {% block tab_timeline %}{% endblock %}">Linha do tempo</a>
-    <a href="{% url 'core:photo_upload' %}" class="tab upload-tab {% block tab_upload %}{% endblock %}">Enviar foto</a>
+    <a href="{% url 'core:photo_upload' %}{% if memo and can_edit %}?memo={{ memo.pk }}{% endif %}" class="tab upload-tab {% block tab_upload %}{% endblock %}">Enviar foto</a>
     <a href="{% url 'core:memo_create' %}" class="tab {% block tab_memo %}{% endblock %}">Novo memo</a>
   </nav>
   {% endif %}
@@ -686,7 +686,7 @@
   </main>
 
   {% if user.is_authenticated %}
-    <a href="{% url 'core:photo_upload' %}" class="fab" aria-label="Enviar foto" title="Enviar foto">
+    <a href="{% url 'core:photo_upload' %}{% if memo and can_edit %}?memo={{ memo.pk }}{% endif %}" class="fab" aria-label="Enviar foto" title="Enviar foto">
       <svg class="ico" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
         <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2a1.5 1.5 0 0 0 1.3-.75l.9-1.5A1.5 1.5 0 0 1 10.2 4h3.6a1.5 1.5 0 0 1 1.3.75l.9 1.5A1.5 1.5 0 0 0 17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
         <path d="M12 10v5m-2.5-2.5h5" />

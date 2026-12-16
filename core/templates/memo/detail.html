@@ -23,7 +23,7 @@
     {% if can_edit %}
       <span style="display:flex; gap:0.5rem;">
         <a href="{% url 'core:memo_edit' memo.pk %}" class="btn">Editar memo</a>
-        <a href="{% url 'core:photo_upload' %}" class="btn">Enviar foto</a>
+        <a href="{% url 'core:photo_upload' %}?memo={{ memo.pk }}" class="btn">Enviar foto</a>
       </span>
     {% endif %}
   </div>
@@ -33,7 +33,7 @@
   {% elif can_edit %}
     <div class="empty">
       Este memo ainda está vazio.
-      <a href="{% url 'core:photo_upload' %}" class="btn-link">Adicione as primeiras fotos</a>.
+      <a href="{% url 'core:photo_upload' %}?memo={{ memo.pk }}" class="btn-link">Adicione as primeiras fotos</a>.
     </div>
   {% else %}
     <div class="empty">Este memo ainda está vazio.</div>
